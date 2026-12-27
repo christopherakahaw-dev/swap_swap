@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block main %}
+<p><a href="/">Back to your modules</a></p>
+<h1>{{ code }} <span>{{ name }}</span></h1>
+<p>You have index <b>{{ current }}</b> · {{ when }}</p>
+<form method="post" class="card">
+  <h2>Indexes you'd accept</h2>
+  <p>Add more to improve your chances.{% if mine %} Editing keeps your waiting time.{% endif %}</p>
+  {% for rank in ranks %}
+  <label>Choice {{ rank }}
+    <select name="choice">
+      <option value="">None</option>
+      {% for o in rows %}<option value="{{ o.number }}" {{ 'selected' if mine and mine.choices[rank - 1:rank] == [o.number] }}>{{ o.number }}{% if o.clashes %} (clashes with {{ o.clashes | join(", ") }}){% endif %}</option>{% endfor %}
+    </select>
+  </label>
+  {% endfor %}
+  {% if linkable %}
+  <label>Link with another request
+    <select name="link">
+      <option value="">Don't link</option>
+      {% for m in linkable %}<option {{ 'selected' if m == link }}>{{ m }}</option>{% endfor %}
+    </select>
+  </label>
+  <p>Linked requests both move, or neither does.</p>
+  {% endif %}
+  <p>If a match is found, the swap happens automatically. You can cancel any time before then.</p>
+  <button>{{ 'Save changes' if mine else 'Submit request' }}</button>
+</form>
+<h2>All indexes</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Index</th><th>Time</th><th>Vacancies</th><th>Want it</th><th>Leaving it</th></tr></thead>
+  <tbody>
+  {% for o in rows %}
+  <tr><td>{{ o.number }}</td><td>{{ o.when }}{% if o.clashes %}<br><span class="warning">Clashes with your {{ o.clashes | join(", ") }}</span>{% endif %}</td><td>{{ o.free }}</td><td>{{ o.wanted }}</td><td>{{ o.leaving }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

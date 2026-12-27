@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Index Swapper{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ '/admin' if account == 'demo:admin' else '/' }}">Index Swapper</a>
+    <nav>
+      {% if is_admin and account != 'demo:admin' %}<a href="/admin">Admin</a>{% endif %}
+      {% if account %}<form method="post" action="/logout"><button class="plain">Sign out</button></form>{% endif %}
+    </nav>
+  </header>
+  <p class="notice">Prototype with made-up data. Not connected to STARS.</p>
+  <main>
+    {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+    {% block main %}{% endblock %}
+  </main>
+</body>
+</html>

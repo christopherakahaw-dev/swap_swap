@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Get the index you want</h1>
+<p>Tell us which index you have and which you'd accept. We find the swap, even when it takes three or more students.</p>
+{% if microsoft %}<p><a class="button" href="/login/microsoft">Sign in with Microsoft</a></p>
+{% elif not demo %}<p>Sign-in isn't set up yet.</p>{% endif %}
+{% if demo %}
+<h2>Demo accounts</h2>
+<div class="people">
+  {% for p in people %}
+  <form method="post" action="/login/demo"><button class="secondary" name="account" value="{{ p.account_id }}">{{ p.name }}</button></form>
+  {% endfor %}
+  <form method="post" action="/login/demo"><button class="secondary" name="account" value="demo:admin">Admin</button></form>
+</div>
+{% if not people %}<p>No data yet. Sign in as Admin and choose Reset demo.</p>{% endif %}
+{% endif %}
+{% endblock %}

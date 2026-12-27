@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ student.name }}'s modules</h1>
+<p>Matching runs every day at {{ matching_time }}. Requests carry over until they're matched or cancelled.</p>
+{% for m in modules %}
+<section class="card">
+  <div class="row">
+    <div>
+      <h2>{{ m.code }} <span>{{ m.name }}</span></h2>
+      <p>Index <b>{{ m.index }}</b> · {{ m.when }}</p>
+    </div>
+    {% if not m.request %}<a class="button" href="/modules/{{ m.code }}">Request a swap</a>{% endif %}
+  </div>
+  {% if m.request %}
+  <div class="request">
+    <p><b>Waiting</b> for {{ m.request.choices | join(", then ") }}</p>
+    <p>{{ m.request.rounds_waited }} round{{ '' if m.request.rounds_waited == 1 else 's' }} missed{% if m.request.rounds_waited >= protected_after %} · matched first next time{% endif %}
+      {% if m.request.partner %} · Linked with {{ m.request.partner }}: both move, or neither does{% endif %}</p>
+    {% for index, module, held in m.warnings %}
+    <p class="warning">{{ index }} clashes with your {{ module }} index {{ held }}, so you can't move there alone.
+      {% if not m.request.partner %}<a href="/modules/{{ module }}?link={{ m.code }}">Swap {{ module }} too and link them</a>{% endif %}</p>
+    {% endfor %}
+    <div class="actions">
+      <a class="button secondary" href="/modules/{{ m.code }}">Edit</a>
+      <form method="post" action="/modules/{{ m.code }}/cancel"><button class="plain">Cancel request{{ 's' if m.request.partner }}</button></form>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% if results %}
+<h2>Results</h2>
+<ul class="results">
+  {% for r in results %}<li class="{{ 'yes' if r.to_idx else 'no' }}"><b>{{ r.module }}: {{ r.kind }}</b><br>{{ r.reason }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
