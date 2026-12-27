@@ -1,0 +1,15 @@
+{% macro timetable(grid) %}
+<div class="timetable" style="--days: {{ grid.days | length }}">
+  {% for day in grid.days %}<div class="day" style="grid-column: {{ loop.index + 1 }}">{{ day }}</div>{% endfor %}
+  {% for row, label in grid.hours %}
+  <div class="line" style="grid-row: {{ row }}"></div>
+  <div class="hour" style="grid-row: {{ row }} / span 2">{{ label }}</div>
+  {% endfor %}
+  {% for b in grid.blocks %}
+  {% set tag = 'a' if b.href else 'div' %}
+  <{{ tag }} class="block{{ ' ' ~ b.state if b.state }}{{ ' ' ~ b.weeks if b.weeks != 'all' }}"{% if b.href %} href="{{ b.href }}"{% endif %}{% if b.preview %} data-preview="{{ b.index }}" hidden{% endif %} title="{{ b.code }} index {{ b.index }}, {{ b.when }}" style="grid-column: {{ b.column }}; grid-row: {{ b.row }} / {{ b.end }}">
+    <b>{{ b.code }}</b><span>{{ b.index }}</span>{% if b.weeks != 'all' %}<span>{{ b.weeks }} wks</span>{% endif %}{% if b.label %}<span>{{ b.label }}</span>{% endif %}
+  </{{ tag }}>
+  {% endfor %}
+</div>
+{% endmacro %}

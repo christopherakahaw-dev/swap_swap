@@ -19,8 +19,8 @@ Open http://localhost:8000. Run the tests with `python -m pytest`.
 ## Demo script
 
 1. **Admin:** choose **Reset demo**.
-2. **3-way swap:** Ali (10011 → 10012) and Ben (10012 → 10013) are already waiting. Sign in as **Cara** and request 10011 for SW1001.
-3. **Linked swap:** sign in as **Dana** and request 10022 for SW1002. It clashes with SW1003, so follow the link in the warning and request 10032.
+2. **3-way swap:** Ali (10011 → 10012) and Ben (10012 → 10013) are already waiting. Sign in as **Cara**, click SW1001 on the timetable and pick 10011.
+3. **Linked swap:** sign in as **Dana**, click SW1002 and pick 10022. It clashes with SW1003, so follow the link in the warning and pick 10032.
 4. **Admin:** choose **Run matching**. All of them move at once.
 
 ## How matching works

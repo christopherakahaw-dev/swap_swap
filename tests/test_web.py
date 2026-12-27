@@ -1,4 +1,5 @@
 import os
+import re
 
 os.environ["DEMO_LOGIN"] = "1"
 os.environ["MS_TENANT_ID"] = "test-tenant"
@@ -97,7 +98,7 @@ def microsoft(monkeypatch, **claims):
 def test_microsoft_sign_in(client, monkeypatch):
     microsoft(monkeypatch, tid="test-tenant", oid="abc", name="<b>New</b>", email="new@example.edu")
     home = client.get("/login/microsoft/callback").text
-    assert home.count("Request a swap") == 4 and "<b>New</b>" not in home
+    assert len(set(re.findall(r'href="/modules/(\w+)"', home))) == 4 and "<b>New</b>" not in home
     assert client.get("/admin").status_code == 403
     client.get("/login/microsoft/callback")
     con = connect()
@@ -108,3 +109,18 @@ def test_other_organisations_are_refused(client, monkeypatch):
     microsoft(monkeypatch, tid="elsewhere", oid="abc", name="Eve", email="eve@example.edu")
     assert "university account" in client.get("/login/microsoft/callback").text
     assert client.get("/").url.path == "/login"
+
+
+def test_timetable_links_each_module(client):
+    sign_in(client, "dana")
+    home = client.get("/").text
+    assert 'class="block" href="/modules/SW1002"' in home
+    assert len(set(re.findall(r'class="block" href="/modules/(\w+)"', home))) == 4
+    assert 'class="block waiting"' in client.post("/modules/SW1002", data={"choice": "10022"}).text
+
+
+def test_timetable_layout():
+    grid = main.timetable([([(1, 570, 690, "odd")], {"code": "M"})])
+    block = grid["blocks"][0]
+    assert grid["hours"][0] == (2, "09:00") and grid["days"] == ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    assert (block["column"], block["row"], block["end"]) == (3, 3, 7)

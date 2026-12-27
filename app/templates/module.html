@@ -1,10 +1,23 @@
 {% extends "base.html" %}
+{% from "timetable.html" import timetable %}
 {% block main %}
-<p><a href="/">Back to your modules</a></p>
+<p><a href="/">Back to your timetable</a></p>
 <h1>{{ code }} <span>{{ name }}</span></h1>
 <p>You have index <b>{{ current }}</b> · {{ when }}</p>
+{{ timetable(grid) }}
+<h2>1. Click the indexes you'd accept, best first</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Index</th><th>Time</th><th>Vacancies</th><th>Want it</th><th>Leaving it</th></tr></thead>
+  <tbody>
+  {% for o in rows %}
+  <tr><td><button type="button" class="secondary pick" data-index="{{ o.number }}" aria-pressed="false" hidden>{{ o.number }}</button><noscript>{{ o.number }}</noscript></td><td>{{ o.when }}{% if o.clashes %}<br><span class="warning">Clashes with your {{ o.clashes | join(", ") }}</span>{% endif %}</td><td>{{ o.free }}</td><td>{{ o.wanted }}</td><td>{{ o.leaving }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
 <form method="post" class="card">
-  <h2>Indexes you'd accept</h2>
+  <h2>2. Check your choices</h2>
   <p>Add more to improve your chances.{% if mine %} Editing keeps your waiting time.{% endif %}</p>
   {% for rank in ranks %}
   <label>Choice {{ rank }}
@@ -26,15 +39,5 @@
   <p>If a match is found, the swap happens automatically. You can cancel any time before then.</p>
   <button>{{ 'Save changes' if mine else 'Submit request' }}</button>
 </form>
-<h2>All indexes</h2>
-<div class="scroll">
-<table>
-  <thead><tr><th>Index</th><th>Time</th><th>Vacancies</th><th>Want it</th><th>Leaving it</th></tr></thead>
-  <tbody>
-  {% for o in rows %}
-  <tr><td>{{ o.number }}</td><td>{{ o.when }}{% if o.clashes %}<br><span class="warning">Clashes with your {{ o.clashes | join(", ") }}</span>{% endif %}</td><td>{{ o.free }}</td><td>{{ o.wanted }}</td><td>{{ o.leaving }}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
+<script src="/static/pick.js"></script>
 {% endblock %}

@@ -19,7 +19,8 @@ def sid(con, name):
 
 
 def held(con, name):
-    return {r["idx"] for r in con.execute("SELECT idx FROM enrolment WHERE student = ?", (sid(con, name),))}
+    return {r["idx"] for r in con.execute(
+        "SELECT idx FROM enrolment WHERE student = ? AND module LIKE 'SW1%'", (sid(con, name),))}
 
 
 def snapshot(con):

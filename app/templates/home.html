@@ -1,17 +1,19 @@
 {% extends "base.html" %}
+{% from "timetable.html" import timetable %}
 {% block main %}
-<h1>{{ student.name }}'s modules</h1>
+<h1>{{ student.name }}'s timetable</h1>
+<p><b>Click a module to swap its index.</b></p>
+{{ timetable(grid) }}
 <p>Matching runs every day at {{ matching_time }}. Requests carry over until they're matched or cancelled.</p>
-{% for m in modules %}
+{% if requested %}<h2>Your requests</h2>{% endif %}
+{% for m in requested %}
 <section class="card">
   <div class="row">
     <div>
       <h2>{{ m.code }} <span>{{ m.name }}</span></h2>
       <p>Index <b>{{ m.index }}</b> · {{ m.when }}</p>
     </div>
-    {% if not m.request %}<a class="button" href="/modules/{{ m.code }}">Request a swap</a>{% endif %}
   </div>
-  {% if m.request %}
   <div class="request">
     <p><b>Waiting</b> for {{ m.request.choices | join(", then ") }}</p>
     <p>{{ m.request.rounds_waited }} round{{ '' if m.request.rounds_waited == 1 else 's' }} missed{% if m.request.rounds_waited >= protected_after %} · matched first next time{% endif %}
@@ -25,7 +27,6 @@
       <form method="post" action="/modules/{{ m.code }}/cancel"><button class="plain">Cancel request{{ 's' if m.request.partner }}</button></form>
     </div>
   </div>
-  {% endif %}
 </section>
 {% endfor %}
 {% if results %}

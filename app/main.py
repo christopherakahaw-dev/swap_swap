@@ -111,6 +111,21 @@ def when(slots):
         for d, s, e, w in slots)
 
 
+def timetable(items):
+    """Lay out (slots, details) pairs on a Monday to Friday grid of half hours."""
+    flat = [(slot, info) for slots, info in items for slot in slots]
+    first = min([s for (_, s, _, _), _ in flat] + [540]) // 60 * 60
+    last = -(-max([e for (_, _, e, _), _ in flat] + [1020]) // 60) * 60
+    row = lambda t: (t - first) // 30 + 2  # row 1 holds the day names
+    return {
+        "days": DAYS[:max([5] + [d + 1 for (d, _, _, _), _ in flat])],
+        "hours": [(row(t), f"{t // 60:02}:00") for t in range(first, last, 60)],
+        "blocks": [info | {"column": d + 2, "row": row(s), "end": row(e), "weeks": w,
+                           "when": when([(d, s, e, w)])}
+                   for (d, s, e, w), info in sorted(flat, key=lambda x: x[0][:2])],
+    }
+
+
 # --- Sign-in ---------------------------------------------------------------
 
 @app.get("/login")
@@ -203,7 +218,12 @@ def home(request: Request, con: DB, student: Student):
     results = con.execute(
         """SELECT res.*, r.module FROM result res JOIN request r ON r.id = res.request
            WHERE r.student = ? ORDER BY res.round DESC, r.module LIMIT 10""", (student["id"],)).fetchall()
-    return page(request, "home.html", student=student, modules=modules, results=results)
+    grid = timetable([(times[m["index"]], {
+        "code": m["code"], "index": m["index"], "href": f"/modules/{quote(m['code'])}",
+        "label": "Waiting" if m["request"] else "", "state": "waiting" if m["request"] else "",
+    }) for m in modules])
+    return page(request, "home.html", student=student, results=results, grid=grid,
+                requested=[m for m in modules if m["request"]])
 
 
 @app.get("/modules/{code}")
@@ -227,7 +247,14 @@ def module_page(request: Request, con: DB, student: Student, code: str, link: st
     current_link = next((m for m, o in active.items()
                          if m != code and mine and mine["link"] and o["link"] == mine["link"]), None)
     linkable = [m for m, o in active.items() if m != code and (not o["link"] or m == current_link)]
-    return page(request, "module.html", code=code, current=held[code], when=when(times[held[code]]),
+    grid = timetable(
+        [(times[h], {"code": m, "index": h, "state": "current" if m == code else "other"})
+         for m, h in sorted(held.items())]
+        # Hidden until the student picks that index.
+        + [(times[o["number"]], {"code": code, "index": o["number"], "preview": True,
+                                 "state": "preview clash" if o["clashes"] else "preview"})
+           for o in rows])
+    return page(request, "module.html", grid=grid, code=code, current=held[code], when=when(times[held[code]]),
                 rows=rows, mine=mine, linkable=linkable, link=current_link or link,
                 name=con.execute("SELECT name FROM module WHERE code = ?", (code,)).fetchone()[0],
                 ranks=range(1, min(MAX_CHOICES, len(rows)) + 1))

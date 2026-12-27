@@ -53,6 +53,13 @@ def seed(con, students=300, rng_seed=1):
             sid = add_student(con, f"demo:{name.lower()}", name, "CCDS")
             for number in held:
                 _enrol(con, sid, STORY_TIMES[number][0], number)
+            # Two ordinary modules fill out the timetable without touching the story.
+            busy = [times[n] for n in STORY_TIMES]
+            for module in rng.sample([m for m in MODULES if m not in STORY_MODULES], 2):
+                number = rng.choice([n for n in indexes[module]
+                                     if not any(clashes(times[n], b) for b in busy)])
+                busy.append(times[number])
+                _enrol(con, sid, module, number)
             for module, wanted in wants:
                 add_request(con, sid, module, [wanted])
 
