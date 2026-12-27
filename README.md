@@ -16,6 +16,12 @@ uvicorn app.main:app
 
 Open http://localhost:8000. Run the tests with `python -m pytest`.
 
+## Host it
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/christopherakahaw-dev/swap_swap/tree/claude/wizardly-knuth-enr62y)
+reads `render.yaml`. The free plan sleeps when idle and restarts with fresh data.
+Anyone with the address can use the demo accounts, including Admin, so never add real student data.
+
 ## Demo script
 
 1. **Admin:** choose **Reset demo**.
